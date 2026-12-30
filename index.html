@@ -131,7 +131,653 @@
           <button type="button" onclick="copyDana()"
             class="px-3.5 py-2 rounded-xl text-xs font-bold ribbon-btn shrink-0 transition">
             Salin
+          </button><!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- [EDIT] Judul tab browser -->
+  <title>Kaii Store — Payment Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* [EDIT] Palet warna tema Nino Nakano */
+      --bg-top: #ff8ec2;
+      --bg-mid: #ffc2de;
+      --bg-bot: #f472b6;
+      --ribbon-dark: #1e1b2e;
+      --ink-main: #2a1724;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--ink-main);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(255, 255, 255, 0.55), transparent 40%),
+        radial-gradient(circle at 88% 12%, rgba(236, 72, 153, 0.55), transparent 45%),
+        radial-gradient(circle at 50% 100%, rgba(30, 27, 46, 0.24), transparent 58%),
+        linear-gradient(170deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bot) 100%);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 180% 180%;
+      animation: bgShift 14s ease-in-out infinite alternate;
+      min-height: 100dvh;
+    }
+    @keyframes bgShift {
+      0% { background-position: 0% 0%, 100% 0%, 50% 100%, 0% 0%; }
+      100% { background-position: 10% 12%, 90% 8%, 50% 90%, 100% 100%; }
+    }
+    .font-display { font-family: 'Fredoka', sans-serif; }
+    .glass-shell {
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.92) 0%,
+        rgba(255, 240, 247, 0.88) 65%,
+        rgba(255, 214, 234, 0.92) 100%
+      );
+      backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 18px 45px rgba(30, 27, 46, 0.16);
+    }
+    .ribbon-btn {
+      background: var(--ribbon-dark);
+      color: #fff;
+      border: 2px solid #f472b6;
+      transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .ribbon-btn:hover {
+      background: #2e2946;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(30, 27, 46, 0.22);
+    }
+    .ribbon-btn:active { transform: scale(0.97); }
+
+    /* Elemen bergerak: kilau pita, avatar mengambang lembut, partikel latar */
+    .shimmer-bar {
+      position: relative;
+      overflow: hidden;
+    }
+    .shimmer-bar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(90deg, transparent, rgba(255, 182, 217, 0.28), transparent);
+      animation: barShimmer 4.5s ease-in-out infinite;
+    }
+    @keyframes barShimmer {
+      0%, 60% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .avatar-float {
+      animation: avatarFloat 3.6s ease-in-out infinite;
+    }
+    @keyframes avatarFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .sparkle-badge {
+      animation: sparklePulse 2.4s ease-in-out infinite;
+    }
+    @keyframes sparklePulse {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.12) rotate(12deg); }
+    }
+    .card-lift {
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .card-lift:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(244, 114, 182, 0.2);
+    }
+    .panel-enter {
+      animation: panelFade 0.28s ease-out;
+    }
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .floating-spark {
+      position: absolute;
+      pointer-events: none;
+      color: rgba(255, 255, 255, 0.85);
+      text-shadow: 0 2px 10px rgba(236, 72, 153, 0.45);
+      animation: sparkRise var(--dur, 7s) linear infinite;
+      animation-delay: var(--delay, 0s);
+      left: var(--x, 50%);
+      bottom: -24px;
+      font-size: var(--size, 14px);
+      z-index: 0;
+    }
+    @keyframes sparkRise {
+      0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.9; }
+      85% { opacity: 0.75; }
+      100% { transform: translateY(-560px) translateX(var(--drift, 14px)) rotate(180deg); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body, .shimmer-bar::after, .avatar-float, .sparkle-badge, .panel-enter, .floating-spark {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-dvh flex flex-col p-0 sm:p-6 items-center">
+  <!-- [EDIT] Nama file audio (taruh satu folder dengan index.html) -->
+  <audio id="bgSound" loop preload="auto" autoplay>
+    <source src="sound.mp3" type="audio/mpeg" />
+  </audio>
+
+  <main class="w-full flex-1 sm:flex-initial sm:max-w-lg glass-shell rounded-none sm:rounded-3xl relative overflow-hidden flex flex-col justify-between">
+    <!-- Partikel kilau bergerak halus di dalam kartu -->
+    <span class="floating-spark" style="--x:12%; --dur:7.5s; --delay:0s; --drift:16px; --size:13px;">✦</span>
+    <span class="floating-spark" style="--x:32%; --dur:9s; --delay:2.1s; --drift:-12px; --size:11px;">♡</span>
+    <span class="floating-spark" style="--x:68%; --dur:8.2s; --delay:1.2s; --drift:18px; --size:14px;">🎀</span>
+    <span class="floating-spark" style="--x:86%; --dur:7.8s; --delay:3.4s; --drift:-16px; --size:12px;">✦</span>
+
+    <!-- Aksentuasi pita & teks bagian atas -->
+    <div class="shimmer-bar bg-[#1e1b2e] text-pink-100 px-4 py-2.5 text-center text-[11px] font-medium leading-snug border-b border-pink-400/50 relative z-10">
+      <!-- [EDIT] Teks bagian atas -->
+      <span class="relative z-10">Halaman pembayaran resmi, ulasan pelanggan, dan aturan transaksi Kaii Store. Mudah, cepat, dan aman.</span>
+    </div>
+
+    <div class="p-5 sm:p-6 flex-1 relative z-10">
+      <!-- Top Bar: Badge & Audio/SFX Toggle -->
+      <div class="flex items-center justify-between gap-2 mb-5">
+        <!-- [EDIT] Label badge toko -->
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#1e1b2e] text-pink-200">
+          <span class="sparkle-badge">🎀</span> Nino Edition
+        </span>
+        <button id="sfxToggle" type="button" onclick="toggleSound()" aria-pressed="true"
+          class="px-3 py-1 rounded-full text-xs font-bold ribbon-btn transition">
+          SFX: ON
+        </button>
+      </div>
+
+      <!-- Header Profil / Icon Store -->
+      <header class="text-center mb-6">
+        <div class="relative inline-block mb-3 avatar-float">
+          <div class="w-24 h-24 rounded-full p-1 bg-gradient-to-tr from-[#1e1b2e] via-pink-500 to-rose-200 shadow-lg">
+            <!-- [EDIT] Nama file icon/foto profil -->
+            <img src="IMG-20261102-WA0043.jpg" alt="Kaii Store Icon"
+              class="w-full h-full rounded-full object-cover bg-white" />
+          </div>
+          <span class="sparkle-badge absolute -bottom-1 -right-1 w-8 h-8 rounded-full bg-[#1e1b2e] text-pink-300 border-2 border-white flex items-center justify-center text-sm shadow">
+            ✦
+          </span>
+        </div>
+        <!-- [EDIT] Nama toko & subtitle -->
+        <h1 class="font-display text-2xl font-bold tracking-tight text-[#1e1b2e]">Kaii Store</h1>
+        <p class="text-xs sm:text-sm text-[#563348] mt-1">
+          Pembayaran cepat via DANA &amp; QRIS • Konfirmasi otomatis ke WhatsApp
+        </p>
+      </header>
+
+      <!-- Navigasi Tab -->
+      <nav class="grid grid-cols-4 gap-1.5 p-1.5 rounded-2xl bg-pink-950/10 mb-5" role="tablist">
+        <button id="tab-payment" type="button" role="tab" aria-selected="true" onclick="switchTab('payment')"
+          class="tab-btn py-2 rounded-xl text-[11px] font-bold transition bg-[#1e1b2e] text-white">
+          PAYMENT
+        </button>
+        <button id="tab-calc" type="button" role="tab" aria-selected="false" onclick="switchTab('calc')"
+          class="tab-btn py-2 rounded-xl text-[11px] font-bold transition text-[#3b1f30] hover:bg-white/60">
+          HITUNG
+        </button>
+        <button id="tab-rate" type="button" role="tab" aria-selected="false" onclick="switchTab('rate')"
+          class="tab-btn py-2 rounded-xl text-[11px] font-bold transition text-[#3b1f30] hover:bg-white/60">
+          RATE STORE
+        </button>
+        <button id="tab-rules" type="button" role="tab" aria-selected="false" onclick="switchTab('rules')"
+          class="tab-btn py-2 rounded-xl text-[11px] font-bold transition text-[#3b1f30] hover:bg-white/60">
+          RULES
+        </button>
+      </nav>
+
+      <!-- TAB 1: PAYMENT (Hanya DANA & QRIS) -->
+      <section id="panel-payment" class="panel-enter space-y-3.5">
+        <!-- Kartu DANA -->
+        <div class="card-lift rounded-2xl bg-white/95 border border-pink-200 p-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-500 text-white">DANA</span>
+              <!-- [EDIT] Nama pemilik akun DANA -->
+              <span class="text-xs font-medium text-[#6c445c]">A/N Batara Rezza</span>
+            </div>
+            <!-- [EDIT] Nomor DANA yang tampil -->
+            <p id="danaNumber" class="font-display text-lg font-bold text-[#1e1b2e] mt-1 tracking-wide">
+              081316289415
+            </p>
+          </div>
+          <button type="button" onclick="copyDana()"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold ribbon-btn shrink-0 transition">
+            Salin
           </button>
+        </div>
+
+        <!-- Kartu QRIS -->
+        <div class="card-lift rounded-2xl bg-white/95 border border-pink-200 p-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#1e1b2e] text-pink-200">QRIS</span>
+              <!-- [EDIT] Keterangan QRIS -->
+              <span class="text-xs font-medium text-[#6c445c]">All E-Wallet &amp; Bank</span>
+            </div>
+            <p class="text-sm font-semibold text-[#1e1b2e] mt-1">Scan kode QR untuk bayar</p>
+          </div>
+          <button type="button" onclick="openQrisModal()"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-pink-500 hover:bg-pink-600 text-white shrink-0 transition">
+            Lihat QRIS
+          </button>
+        </div>
+
+        <!-- Tombol Konfirmasi WhatsApp -->
+        <button type="button" onclick="confirmWhatsApp()"
+          class="w-full py-3.5 rounded-2xl font-display font-semibold text-sm ribbon-btn shadow-md transition flex items-center justify-center gap-2 mt-2">
+          <span>Konfirmasi Pembayaran via WhatsApp</span>
+        </button>
+      </section>
+
+      <!-- TAB KALKULATOR KHUSUS BELANJA -->
+      <section id="panel-calc" class="panel-enter hidden space-y-3.5">
+        <div class="card-lift rounded-2xl bg-white/95 border border-pink-200 p-4 space-y-3">
+          <p class="text-xs font-bold uppercase tracking-wider text-[#1e1b2e]">Kalkulator Belanja</p>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="calcPrice" class="block text-[11px] font-semibold text-[#6c445c] mb-1">Harga Satuan (Rp)</label>
+              <input id="calcPrice" type="number" min="0" step="any" placeholder="0" oninput="calculateShopping()"
+                class="w-full px-3 py-2 rounded-xl text-sm bg-pink-50/70 border border-pink-200 focus:outline-none focus:border-pink-500" />
+            </div>
+            <div>
+              <label for="calcQty" class="block text-[11px] font-semibold text-[#6c445c] mb-1">Jumlah Item</label>
+              <input id="calcQty" type="number" min="0" step="any" value="1" oninput="calculateShopping()"
+                class="w-full px-3 py-2 rounded-xl text-sm bg-pink-50/70 border border-pink-200 focus:outline-none focus:border-pink-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="calcAdmin" class="block text-[11px] font-semibold text-[#6c445c] mb-1">Admin / Ongkir (Rp)</label>
+              <input id="calcAdmin" type="number" min="0" step="any" placeholder="0" oninput="calculateShopping()"
+                class="w-full px-3 py-2 rounded-xl text-sm bg-pink-50/70 border border-pink-200 focus:outline-none focus:border-pink-500" />
+            </div>
+            <div>
+              <label for="calcDiscount" class="block text-[11px] font-semibold text-[#6c445c] mb-1">Diskon / Potongan (Rp)</label>
+              <input id="calcDiscount" type="number" min="0" step="any" placeholder="0" oninput="calculateShopping()"
+                class="w-full px-3 py-2 rounded-xl text-sm bg-pink-50/70 border border-pink-200 focus:outline-none focus:border-pink-500" />
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-pink-50/90 border border-pink-200 p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between text-xs text-[#6c445c]">
+              <span>Subtotal</span>
+              <span id="calcSubtotal" class="font-semibold text-[#1e1b2e]">Rp 0</span>
+            </div>
+            <div class="flex items-center justify-between text-sm pt-1.5 border-t border-pink-200">
+              <span class="font-bold text-[#1e1b2e]">Total Bayar</span>
+              <span id="calcTotal" class="font-display text-lg font-bold text-[#1e1b2e]">Rp 0</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="resetShoppingCalc()"
+              class="py-2.5 rounded-xl text-xs font-bold bg-pink-100 text-[#1e1b2e] hover:bg-pink-200 transition">
+              Reset
+            </button>
+            <button type="button" onclick="copyShoppingTotal()"
+              class="py-2.5 rounded-xl text-xs font-bold ribbon-btn transition">
+              Salin Total
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: RATE STORE (Gaya Google Play Store, mulai dari 0 ulasan) -->
+      <section id="panel-rate" class="panel-enter hidden space-y-4">
+        <div class="card-lift rounded-2xl bg-white/95 border border-pink-200 p-4">
+          <div class="flex items-center gap-4">
+            <div class="text-center shrink-0">
+              <div id="avgRating" class="font-display text-4xl font-bold text-[#1e1b2e]">0.0</div>
+              <div id="avgStars" class="text-sm text-amber-400 tracking-tight">☆☆☆☆☆</div>
+              <div id="totalReviews" class="text-[11px] text-[#6c445c] mt-0.5">0 ulasan</div>
+            </div>
+            <div id="ratingBars" class="flex-1 space-y-1"></div>
+          </div>
+        </div>
+
+        <!-- Filter Bintang -->
+        <div id="filterChips" class="flex flex-wrap gap-1.5"></div>
+
+        <!-- Form Tulis Ulasan -->
+        <form id="reviewForm" onsubmit="submitReview(event)" class="card-lift rounded-2xl bg-white/95 border border-pink-200 p-4 space-y-3">
+          <p class="text-xs font-bold uppercase tracking-wider text-[#1e1b2e]">Tulis Ulasan</p>
+          <input id="reviewerName" type="text" required maxlength="30" placeholder="Nama kamu"
+            class="w-full px-3 py-2 rounded-xl text-sm bg-pink-50/70 border border-pink-200 focus:outline-none focus:border-pink-500" />
+          <div class="flex items-center gap-1" aria-label="Pilih bintang 1 sampai 5">
+            <button type="button" data-star="1" onclick="setStar(1)" class="star-pick text-2xl text-gray-300 transition hover:scale-110">★</button>
+            <button type="button" data-star="2" onclick="setStar(2)" class="star-pick text-2xl text-gray-300 transition hover:scale-110">★</button>
+            <button type="button" data-star="3" onclick="setStar(3)" class="star-pick text-2xl text-gray-300 transition hover:scale-110">★</button>
+            <button type="button" data-star="4" onclick="setStar(4)" class="star-pick text-2xl text-gray-300 transition hover:scale-110">★</button>
+            <button type="button" data-star="5" onclick="setStar(5)" class="star-pick text-2xl text-gray-300 transition hover:scale-110">★</button>
+          </div>
+          <textarea id="reviewText" required rows="2" maxlength="220" placeholder="Ceritakan pengalaman transaksimu..."
+            class="w-full px-3 py-2 rounded-xl text-sm bg-pink-50/70 border border-pink-200 focus:outline-none focus:border-pink-500"></textarea>
+          <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-bold ribbon-btn transition">
+            Kirim Ulasan
+          </button>
+        </form>
+
+        <!-- Daftar Ulasan -->
+        <div id="reviewList" class="space-y-2.5"></div>
+      </section>
+
+      <!-- TAB 3: RULES (Ringkas) -->
+      <section id="panel-rules" class="panel-enter hidden space-y-2.5">
+        <!-- [EDIT] Isi peraturan transaksi -->
+        <div class="card-lift rounded-2xl bg-white/95 border border-pink-200 p-3.5 flex gap-3">
+          <span class="w-6 h-6 rounded-full bg-[#1e1b2e] text-pink-200 text-xs font-bold flex items-center justify-center shrink-0">1</span>
+          <p class="text-sm text-[#2a1724]">Pastikan nominal transfer sudah sesuai dengan total pesanan.</p>
+        </div>
+        <div class="card-lift rounded-2xl bg-white/95 border border-pink-200 p-3.5 flex gap-3">
+          <span class="w-6 h-6 rounded-full bg-[#1e1b2e] text-pink-200 text-xs font-bold flex items-center justify-center shrink-0">2</span>
+          <p class="text-sm text-[#2a1724]">Wajib menyimpan dan melampirkan bukti transfer (screenshot) yang jelas.</p>
+        </div>
+        <div class="card-lift rounded-2xl bg-white/95 border border-pink-200 p-3.5 flex gap-3">
+          <span class="w-6 h-6 rounded-full bg-[#1e1b2e] text-pink-200 text-xs font-bold flex items-center justify-center shrink-0">3</span>
+          <p class="text-sm text-[#2a1724]">Kirim bukti pembayaran melalui tombol konfirmasi WhatsApp di halaman ini.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- [EDIT] Footer bagian bawah -->
+    <footer class="shimmer-bar px-5 py-3.5 bg-[#1e1b2e] text-pink-100 text-center text-[11px] tracking-wide border-t border-pink-400/50 relative z-10">
+      <span class="relative z-10">© 2026 Kaii Store • Nino Nakano Theme</span>
+    </footer>
+  </main>
+
+  <!-- Modal QRIS -->
+  <div id="qrisModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1e1b2e]/70 backdrop-blur-sm p-4">
+    <div class="panel-enter w-full max-w-xs rounded-3xl bg-white p-5 text-center shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-display font-bold text-lg text-[#1e1b2e]">Scan QRIS</h2>
+        <button type="button" onclick="closeQrisModal()" class="text-sm font-bold text-pink-600">Tutup</button>
+      </div>
+      <!-- [EDIT] Nama file gambar QRIS -->
+      <img src="IMG_20261230_031409.jpg" alt="QRIS Kaii Store"
+        class="w-full rounded-2xl border border-pink-200 object-contain bg-pink-50" />
+      <!-- [EDIT] Nama file saat diunduh -->
+      <a href="IMG_20261230_031409.jpg" download="QRIS-Kaii-Store.jpg"
+        class="block w-full py-2.5 rounded-xl text-xs font-bold ribbon-btn">
+        Unduh QRIS
+      </a>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast" class="fixed bottom-12 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+    <div class="px-4 py-2 rounded-full bg-[#1e1b2e] text-pink-100 text-xs font-semibold shadow-lg"></div>
+  </div>
+
+  <script>
+    // [EDIT] Konfigurasi kontak & storage
+    const CONFIG = {
+      waNumber: '6289507835007',
+      danaNumber: '081316289415',
+      storageKey: 'kaii_store_nino_reviews_v1'
+    };
+
+    const bgSound = document.getElementById('bgSound');
+    let soundEnabled = true;
+    let selectedStar = 5;
+    let activeFilter = 0;
+    let lastShoppingTotal = 0;
+
+    function syncSoundButton() {
+      const btn = document.getElementById('sfxToggle');
+      btn.textContent = soundEnabled ? 'SFX: ON' : 'SFX: OFF';
+      btn.setAttribute('aria-pressed', String(soundEnabled));
+    }
+
+    function ensureSoundPlaying() {
+      if (!soundEnabled || !bgSound) return;
+      if (bgSound.paused) {
+        bgSound.play().catch(() => {});
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      syncSoundButton();
+      if (!soundEnabled) {
+        bgSound?.pause();
+      } else {
+        ensureSoundPlaying();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      ensureSoundPlaying();
+    });
+    document.addEventListener('pointerdown', function unlockOnce() {
+      ensureSoundPlaying();
+      document.removeEventListener('pointerdown', unlockOnce);
+    }, { passive: true });
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.firstElementChild.textContent = msg;
+      toast.classList.remove('opacity-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 1800);
+    }
+
+    function switchTab(tab) {
+      ensureSoundPlaying();
+      ['payment', 'calc', 'rate', 'rules'].forEach((name) => {
+        const active = name === tab;
+        const panel = document.getElementById(`panel-${name}`);
+        panel.classList.toggle('hidden', !active);
+        if (active) {
+          panel.classList.remove('panel-enter');
+          void panel.offsetWidth;
+          panel.classList.add('panel-enter');
+        }
+        const btn = document.getElementById(`tab-${name}`);
+        btn.setAttribute('aria-selected', String(active));
+        btn.className = active
+          ? 'tab-btn py-2 rounded-xl text-[11px] font-bold transition bg-[#1e1b2e] text-white'
+          : 'tab-btn py-2 rounded-xl text-[11px] font-bold transition text-[#3b1f30] hover:bg-white/60';
+      });
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+    }
+
+    function calculateShopping() {
+      const price = Math.max(0, Number(document.getElementById('calcPrice').value) || 0);
+      const qty = Math.max(0, Number(document.getElementById('calcQty').value) || 0);
+      const admin = Math.max(0, Number(document.getElementById('calcAdmin').value) || 0);
+      const discount = Math.max(0, Number(document.getElementById('calcDiscount').value) || 0);
+
+      const subtotal = price * qty;
+      const total = Math.max(0, subtotal + admin - discount);
+      lastShoppingTotal = total;
+
+      document.getElementById('calcSubtotal').textContent = formatRupiah(subtotal);
+      document.getElementById('calcTotal').textContent = formatRupiah(total);
+    }
+
+    function resetShoppingCalc() {
+      ensureSoundPlaying();
+      document.getElementById('calcPrice').value = '';
+      document.getElementById('calcQty').value = '1';
+      document.getElementById('calcAdmin').value = '';
+      document.getElementById('calcDiscount').value = '';
+      calculateShopping();
+      showToast('Kalkulator direset');
+    }
+
+    function copyShoppingTotal() {
+      ensureSoundPlaying();
+      calculateShopping();
+      const text = String(Math.round(lastShoppingTotal));
+      navigator.clipboard?.writeText(text).catch(() => {});
+      showToast(`Total ${formatRupiah(lastShoppingTotal)} disalin`);
+    }
+
+    function copyDana() {
+      ensureSoundPlaying();
+      navigator.clipboard?.writeText(CONFIG.danaNumber).catch(() => {});
+      showToast('Nomor DANA disalin');
+    }
+
+    function openQrisModal() {
+      ensureSoundPlaying();
+      const modal = document.getElementById('qrisModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeQrisModal() {
+      ensureSoundPlaying();
+      const modal = document.getElementById('qrisModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmWhatsApp() {
+      ensureSoundPlaying();
+      // [EDIT] Template pesan konfirmasi WhatsApp
+      const text = encodeURIComponent('Halo Kaii Store, saya ingin konfirmasi pembayaran via DANA/QRIS.');
+      window.open(`https://wa.me/${CONFIG.waNumber}?text=${text}`, '_blank', 'noopener');
+    }
+
+    function loadReviews() {
+      try {
+        const raw = localStorage.getItem(CONFIG.storageKey);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveReviews(list) {
+      localStorage.setItem(CONFIG.storageKey, JSON.stringify(list));
+    }
+
+    function setStar(n) {
+      ensureSoundPlaying();
+      selectedStar = n;
+      document.querySelectorAll('.star-pick').forEach((el) => {
+        const v = Number(el.dataset.star);
+        el.className = v <= n
+          ? 'star-pick text-2xl text-amber-400 transition hover:scale-110'
+          : 'star-pick text-2xl text-gray-300 transition hover:scale-110';
+      });
+    }
+
+    function submitReview(e) {
+      e.preventDefault();
+      ensureSoundPlaying();
+      const name = document.getElementById('reviewerName').value.trim();
+      const comment = document.getElementById('reviewText').value.trim();
+      if (!name || !comment) return;
+
+      const list = loadReviews();
+      list.unshift({
+        id: Date.now(),
+        name,
+        rating: selectedStar,
+        comment,
+        date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
+      });
+      saveReviews(list);
+      e.target.reset();
+      setStar(5);
+      renderRatings();
+      showToast('Ulasan tersimpan');
+    }
+
+    function renderRatings() {
+      const list = loadReviews();
+      const total = list.length;
+      const avg = total ? (list.reduce((s, r) => s + r.rating, 0) / total).toFixed(1) : '0.0';
+      const rounded = Math.round(Number(avg));
+
+      document.getElementById('avgRating').textContent = avg;
+      document.getElementById('totalReviews').textContent = `${total} ulasan`;
+      document.getElementById('avgStars').textContent = '★'.repeat(rounded) + '☆'.repeat(5 - rounded);
+
+      const bars = document.getElementById('ratingBars');
+      bars.innerHTML = [5, 4, 3, 2, 1].map((star) => {
+        const count = list.filter((r) => r.rating === star).length;
+        const pct = total ? Math.round((count / total) * 100) : 0;
+        return `
+          <div class="flex items-center gap-2 text-[11px]">
+            <span class="w-3 font-bold text-[#1e1b2e]">${star}</span>
+            <div class="flex-1 h-2 rounded-full bg-pink-100 overflow-hidden">
+              <div class="h-full bg-[#1e1b2e] transition-all duration-300" style="width:${pct}%"></div>
+            </div>
+            <span class="w-6 text-right text-[#6c445c]">${count}</span>
+          </div>
+        `;
+      }).join('');
+
+      const filters = [0, 5, 4, 3, 2, 1];
+      document.getElementById('filterChips').innerHTML = filters.map((f) => {
+        const active = activeFilter === f;
+        const label = f === 0 ? 'Semua' : `${f}★`;
+        return `<button type="button" onclick="setFilter(${f})"
+          class="px-2.5 py-1 rounded-full text-[11px] font-bold transition ${
+            active ? 'bg-[#1e1b2e] text-white' : 'bg-white/80 text-[#3b1f30]'
+          }">${label}</button>`;
+      }).join('');
+
+      const filtered = activeFilter === 0 ? list : list.filter((r) => r.rating === activeFilter);
+      const container = document.getElementById('reviewList');
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="rounded-2xl bg-white/80 border border-dashed border-pink-300 p-5 text-center text-xs text-[#6c445c]">
+            Belum ada ulasan. Jadilah yang pertama memberikan rating untuk Kaii Store!
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map((r) => `
+        <article class="card-lift rounded-2xl bg-white/95 border border-pink-200 p-3.5 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-[#1e1b2e]">${escapeHtml(r.name)}</span>
+            <span class="text-[11px] text-[#6c445c]">${escapeHtml(r.date)}</span>
+          </div>
+          <div class="text-xs text-amber-400">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>
+          <p class="text-xs text-[#2a1724] leading-relaxed">${escapeHtml(r.comment)}</p>
+        </article>
+      `).join('');
+    }
+
+    function setFilter(f) {
+      ensureSoundPlaying();
+      activeFilter = f;
+      renderRatings();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    syncSoundButton();
+    calculateShopping();
+    setStar(5);
+    renderRatings();
+  </script>
+</body>
+</html>
+
         </div>
 
         <!-- Kartu QRIS -->
